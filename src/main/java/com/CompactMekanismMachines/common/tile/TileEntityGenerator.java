@@ -13,7 +13,6 @@ import mekanism.common.capabilities.energy.MachineEnergyContainer;
 import mekanism.common.capabilities.holder.energy.EnergyContainerHelper;
 import mekanism.common.capabilities.holder.energy.IEnergyContainerHolder;
 import mekanism.common.capabilities.resolver.BasicCapabilityResolver;
-import mekanism.common.integration.computer.annotation.ComputerMethod;
 import mekanism.common.inventory.container.sync.ISyncableData;
 import mekanism.common.inventory.container.sync.SyncableFloatingLong;
 import mekanism.common.tile.base.TileEntityMekanism;
@@ -73,7 +72,6 @@ public abstract class TileEntityGenerator extends TileEntityMekanism {
         }
     }
 
-    @ComputerMethod
     public FloatingLong getMaxOutput() {
         return maxOutput;
     }
@@ -90,6 +88,5 @@ public abstract class TileEntityGenerator extends TileEntityMekanism {
         return energyContainer;
     }
 
-    @ComputerMethod(methodDescription = "Get the amount of energy produced by this generator in the last tick.")
     abstract FloatingLong getProductionRate();
 }

@@ -30,7 +30,7 @@ jobs:
       - name: Build mod
         run: ./gradlew --no-daemon build
 
-      - name: Verify turbine computer API in mod JAR
+      - name: Verify turbine and wind generator computer APIs in mod JAR
         run: |
           jars=(build/libs/*.jar)
           test "${#jars[@]}" -eq 1
@@ -38,6 +38,10 @@ jobs:
             grep -Fx 'mekanism.generated.compactmekanismmachines.ComputerMethodRegistry_compactmekanismmachines'
           unzip -Z1 "${jars[0]}" |
             grep -Fx 'com/CompactMekanismMachines/common/tile/TileEntityCompactIndustrialTurbine$ComputerHandler.class'
+          wind_handler=$(javap -classpath "${jars[0]}" -c \
+            'com.CompactMekanismMachines.common.tile.TileEntityCompressedWindGenerator$ComputerHandler')
+          grep -E '// String getMaxOutput$' <<< "$wind_handler"
+          grep -E '// String getProductionRate$' <<< "$wind_handler"
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v7

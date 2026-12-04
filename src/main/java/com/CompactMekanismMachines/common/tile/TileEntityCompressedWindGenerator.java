@@ -156,12 +156,19 @@ public abstract class TileEntityCompressedWindGenerator<TILE extends TileEntityC
         return new AABB(worldPosition.offset(-2, 0, -2), worldPosition.offset(3, 7, 3));
     }
 
-    //Methods relating to IComputerTile
+    // Mekanism's processor does not register our own base class as a computer API parent.
     @Override
+    @ComputerMethod(methodDescription = "Get the maximum energy this generator can transfer per tick.")
+    public FloatingLong getMaxOutput() {
+        return super.getMaxOutput();
+    }
+
+    @Override
+    @ComputerMethod(methodDescription = "Get the current production rate of this wind generator.")
     FloatingLong getProductionRate() {
         return getActive() ? MekanismGeneratorsConfig.generators.windGenerationMin.get().multiply(getCurrentMultiplier()) : FloatingLong.ZERO;
     }
-    //End methods IComputerTile
+
     public long getMultiply(){
         return this.multiply;
     }
