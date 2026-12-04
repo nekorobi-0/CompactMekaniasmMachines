@@ -39,6 +39,10 @@ jobs:
           unzip -Z1 "${jars[0]}" |
             grep -Fx 'com/CompactMekanismMachines/common/tile/TileEntityCompactIndustrialTurbine$ComputerHandler.class'
 
+      - name: Smoke-test Forge dedicated server on OpenJDK 17
+        timeout-minutes: 12
+        run: python3 .github/scripts/forge-server-smoke.py build/libs/*.jar
+
       - name: Upload mod JAR
         uses: actions/upload-artifact@v7
         with:
