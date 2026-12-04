@@ -31,7 +31,6 @@ jobs:
         run: ./gradlew --no-daemon build
 
       - name: Verify turbine computer API in mod JAR
-        id: verify-jar
         run: |
           jars=(build/libs/*.jar)
           test "${#jars[@]}" -eq 1
@@ -40,18 +39,45 @@ jobs:
           unzip -Z1 "${jars[0]}" |
             grep -Fx 'com/CompactMekanismMachines/common/tile/TileEntityCompactIndustrialTurbine$ComputerHandler.class'
 
-      - name: Smoke-test Forge dedicated server with CC:Tweaked
-        timeout-minutes: 12
-        run: python3 .github/scripts/forge-server-smoke.py --cc-tweaked build/libs/*.jar
-
-      - name: Smoke-test Forge dedicated server without CC:Tweaked
-        if: ${{ !cancelled() && steps.verify-jar.outcome == 'success' }}
-        timeout-minutes: 12
-        run: python3 .github/scripts/forge-server-smoke.py --no-cc-tweaked build/libs/*.jar
-
       - name: Upload mod JAR
         uses: actions/upload-artifact@v7
         with:
           name: compact-mekanism-machines
           path: build/libs/*.jar
           if-no-files-found: error
+
+  server-smoke:
+    name: Forge server (${{ matrix.cc-tweaked }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cc-tweaked: with CC:Tweaked
+            smoke-flag: --cc-tweaked
+          - cc-tweaked: without CC:Tweaked
+            smoke-flag: --no-cc-tweaked
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download mod JAR
+        uses: actions/download-artifact@v8
+        with:
+          name: compact-mekanism-machines
+          path: build/libs
+
+      - name: Smoke-test Forge dedicated server
+        timeout-minutes: 12
+        env:
+          SMOKE_FLAG: ${{ matrix.smoke-flag }}
+        run: python3 .github/scripts/forge-server-smoke.py "$SMOKE_FLAG" build/libs/*.jar
