@@ -31,6 +31,7 @@ jobs:
         run: ./gradlew --no-daemon build
 
       - name: Verify turbine computer API in mod JAR
+        id: verify-jar
         run: |
           jars=(build/libs/*.jar)
           test "${#jars[@]}" -eq 1
@@ -39,9 +40,14 @@ jobs:
           unzip -Z1 "${jars[0]}" |
             grep -Fx 'com/CompactMekanismMachines/common/tile/TileEntityCompactIndustrialTurbine$ComputerHandler.class'
 
-      - name: Smoke-test Forge dedicated server on OpenJDK 17
+      - name: Smoke-test Forge dedicated server with CC:Tweaked
         timeout-minutes: 12
-        run: python3 .github/scripts/forge-server-smoke.py build/libs/*.jar
+        run: python3 .github/scripts/forge-server-smoke.py --cc-tweaked build/libs/*.jar
+
+      - name: Smoke-test Forge dedicated server without CC:Tweaked
+        if: ${{ !cancelled() && steps.verify-jar.outcome == 'success' }}
+        timeout-minutes: 12
+        run: python3 .github/scripts/forge-server-smoke.py --no-cc-tweaked build/libs/*.jar
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v7

@@ -1,10 +1,10 @@
+import argparse
 import os
 from pathlib import Path
 import re
 import shutil
 import signal
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 import time
 
@@ -73,7 +73,7 @@ def verify_startup(server):
                 os.killpg(process.pid, signal.SIGKILL)
 
 
-def main(mod_jar):
+def main(mod_jar, with_cc_tweaked):
     properties = dict(
         line.split("=", 1)
         for line in Path("gradle.properties").read_text().splitlines()
@@ -83,10 +83,6 @@ def main(mod_jar):
     forge = f'{minecraft}-{properties["forge_version"]}'
     mekanism = f'{minecraft}-{properties["mekanism_version"]}'
     mekanism_maven = f"https://modmaven.dev/mekanism/Mekanism/{mekanism}"
-    cc_module = f"cc-tweaked-{minecraft}-forge"
-    cc_version = "1.117.1"
-    cc_jar = f"{cc_module}-{cc_version}.jar"
-
     subprocess.run(["java", "-version"], check=True)
     with TemporaryDirectory(prefix="compact-mekanism-forge-") as directory:
         server = Path(directory)
@@ -96,14 +92,21 @@ def main(mod_jar):
         shutil.copy(mod_jar, mods)
         for name in (f"Mekanism-{mekanism}.jar", f"Mekanism-{mekanism}-generators.jar"):
             download(f"{mekanism_maven}/{name}", mods / name)
-        download(
-            f"https://maven.squiddev.cc/cc/tweaked/{cc_module}/{cc_version}/{cc_jar}",
-            mods / cc_jar,
-        )
+        if with_cc_tweaked:
+            cc_module = f"cc-tweaked-{minecraft}-forge"
+            cc_version = "1.117.1"
+            cc_jar = f"{cc_module}-{cc_version}.jar"
+            download(
+                f"https://maven.squiddev.cc/cc/tweaked/{cc_module}/{cc_version}/{cc_jar}",
+                mods / cc_jar,
+            )
+        print("Installed mods:", ", ".join(sorted(jar.name for jar in mods.glob("*.jar"))), flush=True)
         verify_startup(server)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("Usage: forge-server-smoke.py <mod.jar>")
-    main(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("mod_jar", type=Path)
+    parser.add_argument("--cc-tweaked", action=argparse.BooleanOptionalAction, required=True)
+    args = parser.parse_args()
+    main(args.mod_jar, args.cc_tweaked)
