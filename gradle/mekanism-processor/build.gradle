@@ -1,0 +1,48 @@
+plugins {
+    id 'java-library'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+repositories {
+    mavenCentral()
+    maven {
+        url = uri('https://maven.blamejared.com')
+        content { includeModule('org.openzen.zencode', 'JavaAnnotations') }
+    }
+    ivy {
+        url = uri('https://codeload.github.com/mekanism')
+        patternLayout { artifact('[module]/tar.gz/[revision]') }
+        metadataSources { artifact() }
+        content { includeModule('mekanism', 'Mekanism') }
+    }
+}
+
+configurations {
+    mekanismSources {
+        canBeConsumed = false
+        transitive = false
+    }
+}
+
+dependencies {
+    // Mekanism v1.20.1-10.4.8.43, matching mekanism_version in gradle.properties.
+    mekanismSources 'mekanism:Mekanism:b73f09ddcdcd0915d6acc12be764ca60a593773c@tar.gz'
+    implementation 'com.google.code.gson:gson:2.10'
+    implementation 'com.squareup:javapoet:1.13.0'
+    implementation 'org.openzen.zencode:JavaAnnotations:0.3.8'
+}
+
+def extractProcessor = tasks.register('extractProcessor', Sync) {
+    inputs.files(configurations.mekanismSources)
+    from { tarTree(configurations.mekanismSources.singleFile) }
+    include '*/annotation-processor/src/main/**'
+    eachFile { path = relativePath.segments.drop(2).join('/') }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('upstream')
+}
+
+sourceSets.main {
+    java.srcDir(extractProcessor.map { new File(it.destinationDir, 'src/main/java') })
+    resources.srcDir(extractProcessor.map { new File(it.destinationDir, 'src/main/resources') })
+}

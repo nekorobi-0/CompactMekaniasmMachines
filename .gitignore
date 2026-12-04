@@ -11,7 +11,7 @@ run/*
 .gradle/*
 # BlueJ files
 *.ctxt
-build/*
+build/
 # Mobile Tools for Java (J2ME)
 .mtj.tmp/
 
