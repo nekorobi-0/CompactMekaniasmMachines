@@ -150,7 +150,10 @@ public class TileEntityCompactIndustrialTurbine extends TileEntityConfigurableMa
                 if (clientFlow > 0) {
                     energyContainer.insert(energyMultiplier.multiply(rate), Action.EXECUTE, AutomationType.INTERNAL);
                     gasTank.shrinkStack(clientFlow, Action.EXECUTE);
-                    ventTank.setStack(new FluidStack(Fluids.WATER, Math.min(MathUtils.clampToInt(rate), CompactMekanismMachinesConfig.machines.turbinevertualcondensors.get()* MekanismGeneratorsConfig.generators.condenserRate.get())));
+                    long condenserLimit = (long) CompactMekanismMachinesConfig.machines.turbinevertualcondensors.get()
+                            * MekanismGeneratorsConfig.generators.condenserRate.get();
+                    int condensedWater = (int) Math.min(MathUtils.clampToInt(rate), condenserLimit);
+                    ventTank.insert(new FluidStack(Fluids.WATER, condensedWater), Action.EXECUTE, AutomationType.INTERNAL);
                 }
             }
         } else {
