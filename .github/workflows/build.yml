@@ -14,6 +14,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      jar-artifact-id: ${{ steps.upload-jar.outputs.artifact-id }}
 
     steps:
       - uses: actions/checkout@v7
@@ -44,10 +46,11 @@ jobs:
           grep -E '// String getProductionRate$' <<< "$wind_handler"
 
       - name: Upload mod JAR
+        id: upload-jar
         uses: actions/upload-artifact@v7
         with:
-          name: compact-mekanism-machines
           path: build/libs/*.jar
+          archive: false
           if-no-files-found: error
 
   server-smoke:
@@ -77,8 +80,9 @@ jobs:
       - name: Download mod JAR
         uses: actions/download-artifact@v8
         with:
-          name: compact-mekanism-machines
+          artifact-ids: ${{ needs.build.outputs.jar-artifact-id }}
           path: build/libs
+          skip-decompress: true
 
       - name: Smoke-test Forge dedicated server
         timeout-minutes: 12
