@@ -1,0 +1,33 @@
+{
+  "block.compactmekanismmachines.compact_industrial_turbine": "紧凑型工业涡轮",
+  "block.compactmekanismmachines.compact_fission_reactor": "紧凑型裂变反应堆",
+  "block.compactmekanismmachines.compact_thermal_evaporation": "紧凑型热力蒸馏塔",
+  "container.compactmekanismmachines.compact_industrial_turbine": "紧凑型工业涡轮",
+  "container.compactmekanismmachines.compact_fission_reactor": "紧凑型裂变反应堆",
+  "container.compactmekanismmachines.compact_thermal_evaporation": "紧凑型热力蒸馏塔",
+  "container.compactmekanismmachines.compressed_wind_generator_x2": "风力发电机 x2",
+  "container.compactmekanismmachines.compressed_wind_generator_x8": "风力发电机 x8",
+  "container.compactmekanismmachines.compressed_wind_generator_x32": "风力发电机 x32",
+  "container.compactmekanismmachines.compressed_wind_generator_x128": "风力发电机 x128",
+  "container.compactmekanismmachines.compressed_wind_generator_x512": "风力发电机 x512",
+  "container.compactmekanismmachines.compressed_wind_generator_x2048": "风力发电机 x2048",
+  "container.compactmekanismmachines.compressed_wind_generator_x8192": "风力发电机 x8192",
+  "container.compactmekanismmachines.compressed_wind_generator_x32768": "风力发电机 x32768",
+  "container.compactmekanismmachines.compressed_wind_generator_x131072": "风力发电机 x131072",
+  "container.compactmekanismmachines.compressed_wind_generator_x532480": "风力发电机 x532480",
+
+  "block.compactmekanismmachines.compressed_wind_generator_x2": "风力发电机 x2",
+  "block.compactmekanismmachines.compressed_wind_generator_x8": "风力发电机 x8",
+  "block.compactmekanismmachines.compressed_wind_generator_x32": "风力发电机 x32",
+  "block.compactmekanismmachines.compressed_wind_generator_x128": "风力发电机 x128",
+  "block.compactmekanismmachines.compressed_wind_generator_x512": "风力发电机 x512",
+  "block.compactmekanismmachines.compressed_wind_generator_x2048": "风力发电机 x2048",
+  "block.compactmekanismmachines.compressed_wind_generator_x8192": "风力发电机 x8192",
+  "block.compactmekanismmachines.compressed_wind_generator_x32768": "风力发电机 x32768",
+  "block.compactmekanismmachines.compressed_wind_generator_x131072": "风力发电机 x131072",
+  "block.compactmekanismmachines.compressed_wind_generator_x532480": "风力发电机 x532480",
+
+  "description.compactmekanismmachines.compressed_wind_generator_x131072": "我是最有“石粒”的。",
+  "description.compactmekanismmachines.compressed_wind_generator_x532480": "我的发电量是530000 FE/t。",
+  "other.compactmekanismmachines.mod_name": "紧凑型通用器械"
+}
