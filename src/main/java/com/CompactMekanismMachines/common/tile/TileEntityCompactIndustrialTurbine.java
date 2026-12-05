@@ -143,7 +143,8 @@ public class TileEntityCompactIndustrialTurbine extends TileEntityConfigurableMa
                 setActive(true);
                 double rate = lowerVolume * (CompactMekanismMachinesConfig.machines.turbinevertualdispersers.get() * MekanismGeneratorsConfig.generators.turbineDisperserGasFlow.get());
                 rate = Math.min(rate, CompactMekanismMachinesConfig.machines.turbinevertualvents.get() * MekanismGeneratorsConfig.generators.turbineVentGasFlow.get());
-                double proportion = Math.min(1.0, stored / (double) STEAM_FOR_MAX_PRODUCTION);
+                long steamForMaxProduction = Math.min(STEAM_FOR_MAX_PRODUCTION, getSteamCapacity());
+                double proportion = Math.min(1.0, stored / (double) steamForMaxProduction);
                 rate = Math.min(Math.min(stored, rate), energyNeeded.divide(energyMultiplier).doubleValue()) * proportion;
                 clientFlow = MathUtils.clampToLong(rate);
                 if (clientFlow > 0) {
