@@ -64,6 +64,9 @@ import java.util.Set;
 import java.util.function.LongSupplier;
 
 public class TileEntityCompactFissionReactor extends TileEntityConfigurableMachine {
+    private static final long FUEL_FOR_MAX_BURN_RATE = 1_000_000L;
+    private static final double FUEL_FILL_SMOOTHING = 0.01;
+
     /**
      * The tank this block is storing fuel in.
      */
@@ -76,6 +79,7 @@ public class TileEntityCompactFissionReactor extends TileEntityConfigurableMachi
     public HeatTank heatCapacitor;
     private long burnTicks;
     private int maxBurnTicks;
+    private double filteredFuelProportion = Double.NaN;
     private FloatingLong generationRate = FloatingLong.ZERO;
     private double biomeAmbientTemp;
     private double gasUsedLastTick;
@@ -146,6 +150,14 @@ public class TileEntityCompactFissionReactor extends TileEntityConfigurableMachi
     @Override
     protected void onUpdateServer() {
         super.onUpdateServer();
+        long fuelForMaxBurnRate = Math.min(FUEL_FOR_MAX_BURN_RATE, fuelTank.getCapacity());
+        double fuelProportion = Math.min(1.0, fuelTank.getStored() / (double) fuelForMaxBurnRate);
+        if (Double.isNaN(filteredFuelProportion)) {
+            filteredFuelProportion = fuelProportion;
+        } else {
+            filteredFuelProportion += FUEL_FILL_SMOOTHING * (fuelProportion - filteredFuelProportion);
+        }
+
         if (!fuelTank.isEmpty() && MekanismUtils.canFunction(this)) {
             setActive(true);
             Set<Direction> emitDirections = EnumSet.noneOf(Direction.class);
@@ -226,9 +238,8 @@ public class TileEntityCompactFissionReactor extends TileEntityConfigurableMachi
         if (generationRate.isZero() || fuelTank.isEmpty()) {
             return 0;
         }
-        long max = (long) Math.ceil(CompactMekanismMachinesConfig.machines.cfrBurnRate.get() * (fuelTank.getStored() / (double) fuelTank.getCapacity()));
-        max = Math.min(maxBurnTicks * fuelTank.getStored() + burnTicks, max);
-        return max;
+        long max = (long) Math.ceil(CompactMekanismMachinesConfig.machines.cfrBurnRate.get() * filteredFuelProportion);
+        return Math.min(maxBurnTicks * fuelTank.getStored() + burnTicks, max);
     }
 
     private long clampCoolantHeated(double heated, long stored) {
