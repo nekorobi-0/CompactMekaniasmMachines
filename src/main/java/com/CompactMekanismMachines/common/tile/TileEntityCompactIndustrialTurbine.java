@@ -52,6 +52,8 @@ import com.CompactMekanismMachines.common.config.CompactMekanismMachinesConfig;
 
 public class TileEntityCompactIndustrialTurbine extends TileEntityConfigurableMachine {
 
+    private static final long STEAM_FOR_MAX_PRODUCTION = 1_000_000L;
+
     /**
      * The tank this block is storing fuel in.
      */
@@ -141,7 +143,7 @@ public class TileEntityCompactIndustrialTurbine extends TileEntityConfigurableMa
                 setActive(true);
                 double rate = lowerVolume * (CompactMekanismMachinesConfig.machines.turbinevertualdispersers.get() * MekanismGeneratorsConfig.generators.turbineDisperserGasFlow.get());
                 rate = Math.min(rate, CompactMekanismMachinesConfig.machines.turbinevertualvents.get() * MekanismGeneratorsConfig.generators.turbineVentGasFlow.get());
-                double proportion = stored / (double) getSteamCapacity();
+                double proportion = Math.min(1.0, stored / (double) STEAM_FOR_MAX_PRODUCTION);
                 rate = Math.min(Math.min(stored, rate), energyNeeded.divide(energyMultiplier).doubleValue()) * proportion;
                 clientFlow = MathUtils.clampToLong(rate);
                 if (clientFlow > 0) {
